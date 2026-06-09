@@ -1,146 +1,119 @@
-# my-assistant
+# lifeos
 
-> Floating AI assistant multi-OS — system monitoring, messaging interactions, AI integrations, and external service connectivity.
+> A floating, multi-OS AI assistant for Linux and Windows — a single always-available overlay that will surface system status, messaging, and AI/service integrations. **Early-stage scaffold:** the CLI shell, packaging, and observability are in place; the application runtime, config loader, plugins, and UI are not yet implemented.
 
-[![CI](https://github.com/chrysa/my-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/chrysa/my-assistant/actions/workflows/ci.yml)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/chrysa/lifeos/actions/workflows/ci.yml/badge.svg)](https://github.com/chrysa/lifeos/actions/workflows/ci.yml)
+[![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Overview
+## Status
 
-`my-assistant` is a configurable floating AI assistant that runs as a desktop overlay on Linux and Windows. It aggregates data from your system, messaging platforms, AI providers, and external services (Notion, GitHub, …) into a single, always-accessible interface.
+This repository is a **work-in-progress scaffold** (Alpha). What works today:
 
-## Features
+- `lifeos` CLI with argument parsing (`--config`, `--ui/--headless`, `--enable`, `--debug`, `--version`)
+- Optional Sentry error tracking (`lifeos.observability.init_sentry`)
+- Full CI / quality-gate / packaging setup
 
-| Category | Capabilities |
-|----------|-------------|
-| **System** | CPU, RAM, disk, network monitoring (psutil) |
-| **Messaging** | Discord channel monitoring, AI-powered reply suggestions |
-| **AI** | GitHub Copilot, OpenCode server, OpenAI-compatible providers |
-| **Services** | Notion (read/write pages), GitHub (repos, issues, PRs) |
-| **UI** | Floating frameless overlay (PySide6), system tray, configurable hotkey |
-| **Config** | TOML-based, env var interpolation, fully parameterable |
+Not yet implemented (referenced by the CLI but absent from the codebase): the application runtime (`lifeos.app.Application`), the config loader (`lifeos.config.settings.load_config`), the plugin system, and the PySide6 overlay UI. As a result, `lifeos --ui` / `lifeos --headless` currently fail at startup. Track progress in the [issues](https://github.com/chrysa/lifeos/issues).
 
-## Architecture
+## Who it's for
 
-```
-my_assistant/
-├── cli.py              # Click entry point (--ui / --headless / --enable)
-├── app.py              # Application lifecycle + plugin registry
-├── config/
-│   └── settings.py     # Pydantic settings loaded from config.toml
-├── core/
-│   └── assistant.py    # AI orchestration — routes queries to providers
-├── plugins/
-│   ├── base.py         # BasePlugin ABC — setup/teardown/status
-│   ├── system/         # System monitor (psutil)
-│   ├── messaging/      # Discord webhook + bot monitoring
-│   ├── ai/             # AI providers (OpenCode, OpenAI-compatible)
-│   └── services/       # External services (Notion, GitHub)
-└── ui/
-    ├── overlay.py      # PySide6 floating window (requires [ui] extra)
-    ├── tray.py         # System tray icon + menu
-    └── components/     # Chat widget, system panel, notifications
-```
+Developers who want a self-hosted desktop assistant overlay that aggregates system metrics, messaging, and AI/service integrations into one place — and who are comfortable building on an in-progress codebase.
 
-## Quickstart
+## Planned features
+
+- **Floating overlay** — always-on-top frameless window (PySide6), plus a headless tray mode
+- **Plugin architecture** — opt-in modules for system monitoring, messaging, AI providers, and external services
+- **Multi-provider AI** — route queries to local/remote AI backends
+- **Cross-platform** — Linux and Windows, no platform-specific code in core
+
+## Requirements
+
+- Python **3.14+**
+
+## Installation
 
 ```bash
-# Install (headless — no UI)
+# Clone and install (headless / no UI)
+git clone git@github.com:chrysa/lifeos.git
+cd lifeos
 pip install -e .
 
-# Install with floating UI
-pip install -e ".[ui,discord]"
+# With the (planned) floating overlay UI
+pip install -e ".[ui]"
 
-# Copy and edit config
-mkdir -p ~/.config/my-assistant
-cp config/config.example.toml ~/.config/my-assistant/config.toml
-$EDITOR ~/.config/my-assistant/config.toml
-
-# Run
-my-assistant --ui            # float overlay + tray
-my-assistant --headless      # tray only (background mode)
+# With the (planned) Discord integration
+pip install -e ".[discord]"
 ```
+
+Or via the Makefile:
+
+```bash
+make install      # runtime deps (headless)
+make install-ui   # + PySide6 overlay
+make dev          # all dev deps + pre-commit hooks
+```
+
+## Usage
+
+The CLI is installed as `lifeos` (equivalently `python -m lifeos`):
+
+```bash
+lifeos --help
+lifeos --version
+```
+
+```
+Usage: lifeos [OPTIONS]
+
+  LifeOS — floating AI assistant for Linux and Windows.
+
+Options:
+  --version              Show the version and exit.
+  -c, --config FILE      Path to config.toml (default: ~/.config/lifeos/config.toml)
+  --ui / --headless      Enable floating overlay UI (requires [ui] extra).  [default: ui]
+  --enable PLUGIN        Force-enable plugin(s) regardless of config (e.g. --enable discord).
+  --debug                Enable DEBUG logging.
+  --help                 Show this message and exit.
+```
+
+> Note: `--ui` and `--headless` invoke the not-yet-implemented application runtime and will currently raise an import error. `--help` and `--version` work today.
 
 ## Configuration
 
-Config file is resolved in this order:
-1. `--config <path>` CLI flag
-2. `~/.config/my-assistant/config.toml`
-3. `./config/config.toml`
+### Environment variables
 
-Environment variables can be injected anywhere in the config using `"${ENV_VAR_NAME}"` syntax:
+Copy [`.env.example`](.env.example) and fill in values. All are optional:
 
-```toml
-[plugins.services.notion]
-api_key = "${NOTION_API_KEY}"
-```
+| Variable      | Default            | Purpose                                   |
+|---------------|--------------------|-------------------------------------------|
+| `SENTRY_DSN`  | _(empty)_          | Enable Sentry error tracking when set     |
+| `ENVIRONMENT` | `development`      | Sentry environment tag                     |
+| `RELEASE`     | `lifeos@0.1.0`    | Sentry release tag                         |
 
-See [config/config.example.toml](config/config.example.toml) for all available options.
+When `SENTRY_DSN` is unset, Sentry is a no-op (suitable for local dev and CI).
 
-## Plugins
+### Config file (planned)
 
-Plugins are enabled/disabled individually in the config. Each plugin is independent and can be added without breaking others.
-
-| Plugin | Extra required | Key dependencies |
-|--------|---------------|-----------------|
-| `system` | — | `psutil` |
-| `messaging.discord` | `[discord]` | `discord.py` |
-| `ai.opencode` | — | `httpx` (calls local OpenCode server) |
-| `ai.openai` | — | `httpx` (OpenAI-compatible REST) |
-| `services.notion` | — | `httpx` (Notion REST API) |
-| `services.github` | — | `httpx` (GitHub REST API) |
-
-## AI Providers
-
-The `core.assistant` routes queries to the appropriate provider based on intent:
-
-- **Code tasks** → OpenCode server (`opencode serve`, port 4096)
-- **Chat / General** → configured default provider (GitHub Copilot, OpenAI, …)
-- **Notion queries** → Notion plugin (native MCP or REST)
+The CLI accepts `--config <path>` and otherwise defaults to `~/.config/lifeos/config.toml`. The TOML config loader is not implemented yet, so no example config file ships today.
 
 ## Development
 
 ```bash
-make dev          # Install all deps + pre-commit hooks
-make test         # pytest
+make test         # pytest with coverage (fails under 85%)
 make lint         # ruff check
 make format       # ruff format
+make typecheck    # mypy (strict)
+make pre-commit   # run all pre-commit hooks
 ```
 
-## Stack
+## Documentation
 
-- **Python** 3.12+
-- **PySide6** (Qt6) — floating overlay UI (optional)
-- **psutil** — system monitoring
-- **httpx** — async HTTP (AI providers, Notion, GitHub)
-- **Pydantic v2** — config validation
-- **Click** — CLI interface
-
-## Claude Optimization
-
-This project follows the **Notion AI Project Update System (Claude Optimized)** for efficient Claude-driven development.
-
-📖 **Reference:** [Notion AI Project Update System](https://www.notion.so/Notion-AI-Project-Update-System-Claude-Optimized-34459293e35e8181ba53ee0212bdba3f)
-
-**Model Strategy:**
-- Haiku: simple bugs, documentation, code reviews
-- Sonnet: feature dev, UI logic, system integration
-- Opus: multi-service architecture decisions
-
-Consult the reference page for context engineering, agent roles, and cost optimization strategies.
-
-## Related projects
-
-- [`chrysa/ai-aggregator`](https://github.com/chrysa/ai-aggregator) — AI provider gateway (future backend)
-- [`chrysa/discord-bot-back`](https://github.com/chrysa/discord-bot-back) — Discord bot backend
-- [`chrysa/server`](https://github.com/chrysa/server) — k8s cluster (Phase 7: hosted assistant service)
-- [`chrysa/diy-stream-deck`](https://github.com/chrysa/diy-stream-deck) — hardware control
-
-## Notion
-
-Project tracking: [AI Project Update System](https://www.notion.so/Notion-AI-Project-Update-System-Claude-Optimized-34459293e35e8181ba53ee0212bdba3f)
+- [docs/](docs/index.md) — MkDocs source (`mkdocs serve`)
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [CHANGELOG.md](CHANGELOG.md) — auto-generated via `git cliff`
+- [DECISIONS.md](DECISIONS.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT — see [LICENSE](LICENSE).
