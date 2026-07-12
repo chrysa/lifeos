@@ -1,5 +1,13 @@
 {
   "mcpServers": {
+    "graphify": {
+      "command": "python3",
+      "args": [
+        "-m",
+        "graphify.serve",
+        "/home/anthony/Documents/perso/projects/chrysa/lifeos/graphify-out/graph.json"
+      ]
+    },
     "github": {
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-github"],
