@@ -30,22 +30,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]" mutmut
+      - name: Install dependencies (uv, locked)
+        run: uv sync --locked --extra dev
 
       - name: Run mutmut
         id: mutmut
         run: |
-          mutmut run \
+          uv run --locked --with mutmut mutmut run \
             --paths-to-mutate "${{ env.MUTATION_PATHS }}" \
-            --runner "python -m pytest tests/ -x -q --no-header" \
+            --runner "uv run --locked --no-sync python -m pytest tests/ -x -q --no-header" \
             --no-progress \
             || true
 
