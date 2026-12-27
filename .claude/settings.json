@@ -193,7 +193,11 @@
       "Bash(make test)",
       "Bash(make typecheck)",
       "Bash(python -m pytest *)",
-      "Bash(mypy *)"
+      "Bash(mypy *)",
+      "Bash(rtk uv run pytest *)",
+      "Bash(rtk uv run ruff *)",
+      "Bash(rtk uv run mypy *)",
+      "Bash(rtk uv sync *)"
     ],
     "ask": [
       "Bash(git push *)",
