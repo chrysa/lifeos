@@ -33,6 +33,7 @@
   ],
   "key_directories": [
     ".claude",
+    ".codex",
     ".devcontainer",
     ".github",
     ".vscode",
