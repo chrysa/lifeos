@@ -57,18 +57,21 @@ lifeos = "lifeos.__main__:main"
 packages = ["lifeos"]
 
 [tool.ruff]
+extend-exclude = [".claude", "scripts/quality_gate.py"]
 # py313 (not py314): ruff format <=0.15.15 strips multi-except parens under py314 — restore when fixed upstream
 target-version = "py313"
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "S", "B", "A", "C4", "T20", "N", "RUF", "C901", "PERF203", "PERF401", "PLR0402", "PLR0911", "PLR0912", "PLR0915", "PLR1714", "PLR1730", "PLR5501"]
+select = ["E", "F", "W", "I", "UP", "S", "B", "A", "C4", "T20", "N", "RUF", "C901", "PERF203", "PERF401", "PLR0402", "PLR0911", "PLR0912", "PLR0915", "PLR1714", "PLR1730", "PLR5501", "PLR2004"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["I", "S", "T20"]
 "tests/**" = ["S", "T20"]
-
+"**/tests/**" = ["PLR2004"]
+"**/test_*.py" = ["PLR2004"]
+"**/conftest.py" = ["PLR2004"]
 [tool.mypy]
 python_version = "3.14"
 strict = true
