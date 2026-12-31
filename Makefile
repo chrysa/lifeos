@@ -14,10 +14,10 @@ install:  ## Install runtime dependencies (headless)
 	uv sync --locked
 
 install-ui:  ## Install with PySide6 overlay UI
-	uv sync --locked --extra ui --extra discord
+	uv sync --locked --extra ui
 
 dev:  ## Install all dev dependencies + pre-commit
-	uv sync --locked --extra ui --extra discord --extra dev
+	uv sync --locked --extra ui --extra dev
 	uv run --locked pre-commit install
 
 test:  ## Run tests
