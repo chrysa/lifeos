@@ -5,7 +5,6 @@
 > No source, tests, deps, CI or config were modified.
 
 - **Repository:** `lifeos` (package `lifeos`)
-- **Path:** `/home/anthony/Documents/perso/projects/chrysa/lifeos`
 - **Remote:** `git@github.com:chrysa/lifeos.git`
 - **Branch at audit:** `chore/claude-config-drift-hook`
 - **Language / framework (FACT):** Python `>=3.14`; Click CLI; Pydantic v2 +
