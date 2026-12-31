@@ -22,7 +22,8 @@ permissions:
 
 jobs:
   mutation:
-    uses: chrysa/github-actions/.github/workflows/mutation-testing.yml@v1.11.2
+    # Pinned by commit: the mutmut 3 rewrite is on main but not in a release tag yet.
+    uses: chrysa/github-actions/.github/workflows/mutation-testing.yml@ebfb20b247b746809a35a1a3b43240af94c78dc2
     with:
       paths: ${{ inputs.paths || 'lifeos' }}
       threshold: ${{ inputs.threshold || '70' }}
