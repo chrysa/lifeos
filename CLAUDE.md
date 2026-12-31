@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # CLAUDE.md — lifeos
 
 > @[claude-sonnet-4-6]
@@ -20,25 +22,10 @@ Floating AI assistant multi-OS desktop application. Monitors the system, integra
 
 ## Architecture
 
-- `cli.py` — Click entry point; `--ui`, `--headless`, `--enable`, `--config` flags
-- `app.py` — Application lifecycle; loads config, initialises plugin registry, starts UI
-- `config/settings.py` — Pydantic-based TOML config loader with `${ENV_VAR}` interpolation
-- `core/assistant.py` — AI orchestration; routes prompts to the best available provider
-- `plugins/base.py` — `BasePlugin` ABC: `setup()`, `teardown()`, `get_status()`, event emitter
-- `plugins/system/monitor.py` — `psutil`-based async system monitor; emits `SystemStatsEvent`
-- `plugins/messaging/discord.py` — Discord webhook sender + bot channel monitor (optional)
-- `plugins/ai/opencode.py` — HTTP client for `opencode serve` REST API (port 4096)
-- `plugins/ai/openai.py` — OpenAI-compatible chat completions client (stream support)
-- `plugins/services/notion.py` — Notion REST API v1 client (search/create/update pages)
-- `plugins/services/github.py` — GitHub REST API client (repos, issues, PRs, notifications)
-- `ui/overlay.py` — PySide6 frameless always-on-top floating window
-- `ui/tray.py` — `QSystemTrayIcon` + context menu
-- `ui/components/chat.py` — Chat input/output widget with streaming display
-- `ui/components/system_panel.py` — Collapsible system stats panel
-
+Follow the /architecture skill.
 ## Key Constraints
 
-- Python 3.12+ minimum; target 3.14
+- Python 3.14+ minimum; target 3.14
 - Must run on Linux **and** Windows (no platform-specific code in core or plugins)
 - PySide6 is optional (`[ui]` extra); app must start headless without it
 - `discord.py` is optional (`[discord]` extra); discord plugin must gracefully skip if absent
@@ -107,10 +94,13 @@ When compacting, always preserve:
 
 ## Skills
 
-Shared skills from `shared-standards/.claude/skills/`:
+Follow the /skills skill.
 
-- `ui-ux/SKILL.md` — UX/UI/ergonomics across ALL surfaces (web, CLI, VS Code, Discord, desktop, game, agent) + WCAG 2.1 AA + dark mode + i18n FR+EN (load when building any human-facing surface)
+## Product design contract
 
+Before UI, component, style, navigation or asset work, read [DESIGN.md](DESIGN.md)
+and any product-specific specification it links. Keep the contract and acceptance
+evidence aligned with UI changes. Load it on demand; do not duplicate its tokens here.
 
 <!-- chrysa:standards:start · managed by distribute-standards.sh · DO NOT EDIT -->
 # chrysa — Transverse Standards (core)
@@ -134,7 +124,7 @@ Shared skills from `shared-standards/.claude/skills/`:
 - Branch model — `main` is production, `develop` is the workspace
 - Merge
 - One PR per issue
-- Every PR references a Shortcut story
+- Every PR references a Shortcut story — except in public open-source repos (DEC-V3-006), where a linked GitHub issue is enough; Shortcut stays the internal tracker
 - Issues and PRs are type-driven
 
 ### Architecture, decoupling & portability · `standards/rules/architecture.md`
@@ -179,6 +169,8 @@ Shared skills from `shared-standards/.claude/skills/`:
 - Agent actions are governed
 - An AI feature is evaluated, not just shipped
 - An agent writes only where the owner owns
+- A retryable operation proves the retry has no external effects
+- A mass-mutation batch returns the explicit list of what it changed
 
 ### Security, identity & sessions · `standards/rules/security.md`
 - Per-person data implies a user account — no exceptions dressed up as simplicity
@@ -202,6 +194,14 @@ Shared skills from `shared-standards/.claude/skills/`:
 - A cache is a correctness contract, not a sprinkle of speed
 - Quality gates
 - Error handling pattern (all automations)
+
+### Product surfaces · `standards/rules/product.md`
+- A public web surface is legally compliant, consent-respecting, and operable — before it ships
+- Setup wizard & config panel
+- A game is DRM-free and fully playable solo offline
+- Every product that is operated ships a management backoffice
+- If a user can supply a file, the product accepts an upload
+- A floating assistant where it earns its place — never as decoration
 
 ### Backend Python · `standards/rules/backend-python.md`
 - Python packaging — `pyproject.toml` is the single source of truth
@@ -230,14 +230,8 @@ Shared skills from `shared-standards/.claude/skills/`:
 - Local dev runs the code in-container, live, in debug mode — never the production server
 - Default to dev mode when starting an app locally — any other mode only when explicitly asked
 - `.dockerignore` mandatory & exhaustive
+- Healthchecks live in the Dockerfile, and are language-agnostic and native
 - Container-runtime policy
-
-### Product surfaces · `standards/rules/product.md`
-- Setup wizard & config panel
-- A game is DRM-free and fully playable solo offline
-- Every product that is operated ships a management backoffice
-- If a user can supply a file, the product accepts an upload
-- A floating assistant where it earns its place — never as decoration
 
 ### Design system · `standards/rules/design.md`
 - Design system

@@ -11,30 +11,30 @@ help:  ## Show available commands
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 install:  ## Install runtime dependencies (headless)
-	pip install -e .
+	uv sync --locked
 
 install-ui:  ## Install with PySide6 overlay UI
-	pip install -e ".[ui,discord]"
+	uv sync --locked --extra ui --extra discord
 
 dev:  ## Install all dev dependencies + pre-commit
-	pip install -e ".[ui,discord,dev]"
-	pre-commit install
+	uv sync --locked --extra ui --extra discord --extra dev
+	uv run --locked pre-commit install
 
 test:  ## Run tests
-	pytest tests/ -v
+	uv run --locked pytest tests/ -v
 
 test-cov: ## Run tests with coverage report
-	pytest tests/ -v --cov --cov-report=term-missing --cov-report=xml
+	uv run --locked pytest tests/ -v --cov --cov-report=term-missing --cov-report=xml
 
 docker-test: ## Run tests inside Docker
 	docker build --target test -f Dockerfile.test -t lifeos-test .
 	docker run --rm lifeos-test
 
 lint:  ## Run linter (ruff check)
-	ruff check $(PKG) tests
+	uv run --locked ruff check $(PKG) tests
 
 format:  ## Format code (ruff format)
-	ruff format $(PKG) tests
+	uv run --locked ruff format $(PKG) tests
 
 clean:  ## Remove build artefacts
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
@@ -42,22 +42,22 @@ clean:  ## Remove build artefacts
 	rm -rf .coverage coverage.xml .pytest_cache dist build
 
 run:  ## Start with floating overlay UI
-	$(PYTHON) -m $(PKG) --ui
+	uv run --locked python -m $(PKG) --ui
 
 run-headless:  ## Start headless (system tray only, no overlay)
-	$(PYTHON) -m $(PKG) --headless
+	uv run --locked python -m $(PKG) --headless
 
 run-discord:  ## Start with Discord plugin enabled
-	$(PYTHON) -m $(PKG) --ui --enable discord
+	uv run --locked python -m $(PKG) --ui --enable discord
 
 typecheck: ## Run mypy type checking
-	mypy $(PKG) tests
+	uv run --locked mypy $(PKG) tests
 
 build: clean ## Build wheel distribution package
-	$(PYTHON) -m build
+	uv build
 
 pre-commit: ## Run all pre-commit hooks on every file
-	pre-commit run --all-files --verbose
+	uv run --locked pre-commit run --all-files --verbose
 
 # ── Quality Gates ──────────────────────────────────────────────────────────
 
@@ -67,5 +67,8 @@ quality-gate-baseline: ## Record baseline metrics for regression detection
 quality-gate-verify: ## Verify no regression since baseline
 	@python3 scripts/quality_gate.py verify
 
-.PHONY: ci
-ci: lint typecheck test  ## CI: run all checks (lint + typecheck + test)
+.PHONY: lock-check ci
+lock-check: ## Check uv.lock is up to date with pyproject.toml
+	uv lock --check
+
+ci: lock-check lint typecheck test  ## CI: run all checks (lint + typecheck + test)

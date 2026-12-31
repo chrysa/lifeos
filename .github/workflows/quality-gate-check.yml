@@ -12,6 +12,11 @@ on:
     branches:
       - main
       - master
+permissions:
+  contents: read
+  checks: write
+  statuses: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -25,22 +30,24 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
       - name: Set up Python
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
       - continue-on-error: true
         name: Set up Node.js (if needed)
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           cache: npm
           node-version: "20"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install Python dependencies (uv, locked)
+        run: |
+          uv sync --locked --no-build
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Install dependencies
-        run:
-          "if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
+        run: |
           if [ -f package.json ]; then npm ci; fi
-
-          "
       - id: quality-gate
         name: Run quality gate verification
         run: |
@@ -62,7 +69,7 @@ jobs:
           OUTCOME: ${{ steps.quality-gate.outcome }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        if: always()
+        if: always() && github.actor != 'dependabot[bot]'
         name: Set quality-gate commit status
         run: |
           STATE="success"
